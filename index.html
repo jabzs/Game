@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Architect | 2D Builder</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="game-container">
+        <aside id="sidebar-left" class="glass">
+            <button id="toggle-left" class="sidebar-toggle" title="Toggle Sidebar">◀</button>
+            <div class="sidebar-section">
+                <h3>City Views</h3>
+                <div class="view-toggles">
+                    <button class="view-btn active" data-view="normal">Norm</button>
+                    <button class="view-btn" data-view="power">⚡</button>
+                    <button class="view-btn" data-view="water">💧</button>
+                    <button class="view-btn" data-view="pollution">☠️</button>
+                    <button class="view-btn" data-view="happiness">😊</button>
+                    <button class="view-btn" data-view="desirability">💰</button>
+                </div>
+            </div>
+            <div class="sidebar-section">
+                <h3>RCI Demand</h3>
+                <div class="demand-bars">
+                    <div class="demand-item"><span class="tag" title="Residential Demand (Housing)">R</span>
+                        <div class="bar">
+                            <div id="demand-r" class="fill res" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                    <div class="demand-item"><span class="tag" title="Commercial Demand (Shops/Jobs)">C</span>
+                        <div class="bar">
+                            <div id="demand-c" class="fill com" style="width: 30%;"></div>
+                        </div>
+                    </div>
+                    <div class="demand-item"><span class="tag" title="Industrial Demand (Factories/Jobs)">I</span>
+                        <div class="bar">
+                            <div id="demand-i" class="fill ind" style="width: 10%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-section">
+                <h3>Supplies</h3>
+                <div class="meter-item">
+                    <span>Power</span>
+                    <div class="bar">
+                        <div id="supply-power" class="fill power" style="width: 0%;"></div>
+                    </div>
+                </div>
+                <div class="meter-item">
+                    <span>Water</span>
+                    <div class="bar">
+                        <div id="supply-water" class="fill water" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div id="central-view">
+            <header>
+                <div class="stats-panel glass">
+                    <div class="stat-item">
+                        <span class="label">Funds</span>
+                        <span id="stat-money" class="value">§10,000</span>
+                        <span id="money-delta" class="delta">+§0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="label">Pop</span>
+                        <span id="stat-pop" class="value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="label">Rank</span>
+                        <span id="stat-milestone" class="value">Hamlet</span>
+                        <div id="xp-bar-container"
+                            style="width: 100px; height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; margin-top: 4px; position: relative; overflow: hidden;">
+                            <div id="xp-bar-fill"
+                                style="width: 0%; height: 100%; background: var(--accent-color); transition: width 0.5s;">
+                            </div>
+                            <span id="xp-text"
+                                style="position: absolute; top: 0; left: 0; width: 100%; text-align: center; font-size: 9px; line-height: 12px; color: white; text-shadow: 0 1px 2px black;">0
+                                / 100</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="label">Happy</span>
+                        <span id="stat-happiness" class="value">50%</span>
+                    </div>
+                </div>
+                <div id="clock-display" class="glass">
+                    <span id="stat-time">Year 1, Month 1</span>
+                    <div id="day-night-indicator">🏙️ Day</div>
+                </div>
+            </header>
+
+            <!-- Start Screen Overlay -->
+            <div id="start-screen" class="glass">
+                <div class="logo-container">
+                    <img src="city_architect_logo.png" alt="City Architect Logo" id="game-logo">
+                    <h1>City Architect</h1>
+                    <p>Build. Manage. Thrive.</p>
+                </div>
+                <div class="start-actions">
+                    <button id="btn-continue" class="action-btn hidden" onclick="continueGame()">📂 Continue
+                        City</button>
+                    <button id="btn-new-game" class="action-btn" onclick="startNewGame()">🆕 New City</button>
+                </div>
+                <div class="version-info">v1.2.0 - Beta</div>
+            </div>
+
+            <main>
+                <div id="canvas-wrapper" class="glass">
+                    <canvas id="game-canvas"></canvas>
+
+                    <!-- System Controls (Moved inside wrapper) -->
+                    <div id="system-controls">
+                        <button id="btn-recenter" title="Recenter Camera">⌖</button>
+                        <button id="btn-save" title="Save Game">💾</button>
+                        <button id="btn-load" title="Load Game">📂</button>
+                        <button id="btn-reset" title="New City (Reset)">🆕</button>
+                        <button id="btn-guide" title="Game Guide">📖</button>
+                        <button id="btn-feedback" title="Send Feedback">💬</button> <!-- NEW -->
+                        <button id="btn-help" title="Restart Tutorial">❓</button>
+                    </div>
+                </div>
+            </main>
+
+            <nav id="toolbar" class="glass">
+                <div class="tool-group">
+                    <button class="tool-btn active" data-tool="select" title="Inspect">🔍</button>
+                    <button class="tool-btn" data-tool="demolish" title="Demolish (§5)">🗑️</button>
+                </div>
+                <!-- ... existing toolbar ... -->
+
+                <div class="tool-divider"></div>
+                <div class="tool-group">
+                    <button class="tool-btn" data-tool="road" title="Road (§10)">🛣️</button>
+                    <button class="tool-btn" data-tool="residential" title="Resident (§50)">🏠</button>
+                    <button class="tool-btn" data-tool="dense_residential" title="High Density (§200)">🏢</button>
+                    <button class="tool-btn" data-tool="commercial" title="Commerce (§100)">🏪</button>
+                    <button class="tool-btn" data-tool="industrial" title="Industry (§150)">🏭</button>
+                    <button class="tool-btn" data-tool="airport" title="Airport (§5000)">✈️</button>
+                </div>
+                <div class="tool-divider"></div>
+                <div class="tool-group">
+
+                    <button class="tool-btn" data-tool="power" title="Power Plant (§1000)">⚡</button>
+                    <button class="tool-btn" data-tool="water" title="Water Pump (§800)">💧</button>
+                    <button class="tool-btn" data-tool="park" title="City Park (§500)">🌳</button>
+                </div>
+                <div class="tool-divider"></div>
+                <div class="tool-group">
+                    <button class="tool-btn" data-tool="school" title="School (§1500)">🏫</button>
+                    <button class="tool-btn" data-tool="hospital" title="Hospital (§2500)">🏥</button>
+                    <button class="tool-btn" data-tool="police" title="Police Station (§2000)">🚓</button>
+                </div>
+            </nav>
+        </div>
+
+        <aside id="sidebar-right" class="glass">
+            <button id="toggle-right" class="sidebar-toggle" title="Toggle Sidebar">▶</button>
+            <h3>City News</h3>
+            <div id="news-feed">
+                <div class="news-item">Welcome to City Architect!</div>
+            </div>
+        </aside>
+    </div>
+
+    <div id="notification-area"></div>
+    <div id="tooltip" class="hidden"></div>
+
+    <!-- Tutorial Overlay -->
+    <div id="tutorial-overlay" class="glass hidden">
+        <button id="tut-minimize-btn" title="Minimize Tutorial">_</button>
+        <h2 id="tut-title">Welcome Mayor!</h2>
+        <div id="tut-content">
+            <p id="tut-text">Let's learn how to build your city.</p>
+            <div class="tut-controls">
+                <button id="tut-next-btn" class="action-btn">Next</button>
+                <button id="tut-skip-btn" class="secondary-btn">Skip Tutorial</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Happiness Legend -->
+    <div id="happiness-legend" class="glass hidden"
+        style="position: absolute; bottom: 120px; left: 20px; padding: 15px; border-radius: 12px; pointer-events: none;">
+        <h4 style="margin-bottom: 8px; color: var(--text-primary);">Happiness Guide</h4>
+        <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 5px;">
+            <span style="width: 12px; height: 12px; background: #22c55e; border-radius: 50%;"></span>
+            <span style="font-size: 0.9rem;">Happy (High Value)</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <span style="width: 12px; height: 12px; background: #ef4444; border-radius: 50%;"></span>
+            <span style="font-size: 0.9rem;">Unhappy (Pollution/No Services)</span>
+        </div>
+    </div>
+
+    <!-- Guide Modal -->
+    <div id="guide-modal" class="glass hidden"
+        style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:600px; max-height:80vh; overflow-y:auto; padding:30px; z-index:3500; border: 1px solid var(--accent-color);">
+        <button id="guide-close-btn"
+            style="position:absolute; top:10px; right:15px; background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">&times;</button>
+        <h2 style="color:var(--accent-color); margin-bottom:20px;">City Architect Guide</h2>
+        <div id="guide-content" style="line-height:1.6; color:var(--text-secondary);">
+            <!-- Content injected by JS -->
+        </div>
+    </div>
+
+    <!-- System Controls -->
+
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" class="glass hidden"
+        style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); width:400px; padding:24px; z-index:4000; border: 1px solid var(--accent-color);">
+        <h3 style="color:var(--accent-color); margin-bottom:12px;">📢 Send Feedback</h3>
+        <p style="color:var(--text-secondary); margin-bottom:16px; font-size:0.9rem;">Found a bug or have a suggestion?
+            Let us know!</p>
+
+        <textarea id="feedback-text" placeholder="Describe your issue or idea..."
+            style="width:100%; height:100px; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:white; padding:10px; border-radius:8px; margin-bottom:12px; resize:none;"></textarea>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button id="btn-cancel-feedback" class="secondary-btn">Cancel</button>
+            <button id="btn-submit-feedback" class="action-btn">Submit</button>
+        </div>
+    </div>
+
+    <script src="game.js?v=debug_02"></script>
+</body>
+
+</html>
